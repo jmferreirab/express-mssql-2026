@@ -7,6 +7,9 @@ const port = 3000;
 process.loadEnvFile(".env");
 
 const app = express();
+//instantiate a connection pool
+const appPool = new sql.ConnectionPool(sqlConfig);
+
 const sqlConfig = {
   authentication: {
     type: "default",
@@ -22,7 +25,7 @@ const sqlConfig = {
     min: 0,
     idleTimeoutMillis: 30000,
   },
-  // When testing against localhost\\sqlexpress, these parameters are optional
+  // When testing against localhost\sqlexpress, these parameters are optional
   options: {
     encrypt: false, // for azure
     trustServerCertificate: true, // change to true for local dev / self-signed certs
@@ -31,8 +34,6 @@ const sqlConfig = {
     requestTimeout: 5000,
   },
 };
-//instantiate a connection pool
-const appPool = new sql.ConnectionPool(sqlConfig);
 
 app.get("/", async (req, res) => {
   try {
@@ -45,16 +46,12 @@ app.get("/", async (req, res) => {
   }
 });
 
-// app.listen(port, () => {
-//   console.log(`Example app listening on port ${port}`);
-// });
-
 //connect the pool and start the web server when done
 appPool
   .connect()
   .then(function (pool) {
     app.locals.db = pool;
-    const server = app.listen(3000, function () {
+    const server = app.listen(port, function () {
       const host = server.address().address;
       const port = server.address().port;
       console.log("Example app listening at http://%s:%s", host, port);
